@@ -465,10 +465,19 @@
     for (const d of wsDrops) {
       d.y += dt * (isRain ? 0.09 + Math.abs(sim.speed) * 0.004 : 0.015 + Math.abs(sim.speed) * 0.001);
       if (d.y > 0.76) { d.y = Math.random() * 0.08; d.x = Math.random(); }
+      const streak = Math.min(24, Math.abs(sim.speed) * (isRain ? 0.42 : 0.18));
       wsCtx.beginPath();
       wsCtx.arc(d.x * W, d.y * H, d.r, 0, Math.PI * 2);
-      wsCtx.fillStyle = isRain ? `rgba(210,232,255,${d.a * 0.75})` : `rgba(255,232,196,${d.a})`;
+      wsCtx.fillStyle = isRain ? `rgba(215,234,255,${d.a * 0.78})` : `rgba(255,236,204,${d.a})`;
       wsCtx.fill();
+      if (streak > 1.8) {
+        wsCtx.beginPath();
+        wsCtx.moveTo(d.x * W, d.y * H);
+        wsCtx.lineTo(d.x * W + (d.x - 0.5) * streak * 0.45, d.y * H - streak);
+        wsCtx.strokeStyle = `rgba(255,236,204,${d.a * 0.35})`;
+        wsCtx.lineWidth = Math.max(1, d.r * 0.55);
+        wsCtx.stroke();
+      }
     }
     if (state.wipersOn) {
       wiperPhase += dt * (isRain ? 4.4 : 3.0);
@@ -648,6 +657,7 @@
     stepWeather(dt);
     stepWindshield(dt);
     stepCamera(dt);
+    vehicle.renderMirrors(renderer, state.camMode, sim);
     renderer.render(scene, camera);
   }
 
